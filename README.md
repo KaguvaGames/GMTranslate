@@ -108,3 +108,8 @@ direction takes 20 to 60 MB of memory (English to Spanish 34 MB).
 - Every model has English on one side. Spanish to French needs two models and takes twice the time.
 - In a browser the model is a download of its own.
 - Building from the sources: [docs/HANDOFF.md](docs/HANDOFF.md).
+
+## Support
+
+GMTranslate is free, also in games that you sell (see the licence). If it helps your game, you can support Kaguva Games
+on Ko-fi: https://ko-fi.com/kaguva. Tips pay for new extensions and test devices. They are never required.
