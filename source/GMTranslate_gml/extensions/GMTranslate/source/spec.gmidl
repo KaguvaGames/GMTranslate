@@ -1,0 +1,304 @@
+[gml_api]
+module GMTranslate;
+
+// GMTranslate: translates texts on the player's device, offline, with the models of Firefox Translations.
+//
+// 1. Load a model (one .gmtr file for each direction, made by tools/get_model.py) with translate_model_load.
+// 2. translate_text or translate_batch; the answer comes through a callback. From Spanish to French without a model for it, it goes
+//    through English when es-en and en-fr are loaded.
+// 3. "auto" as the first language finds it out. A text that is already in the wanted language comes back unchanged.
+//
+// Names, {placeholders}, %d, [tags], links, emojis, numbers and line breaks stay as they are. No text leaves the device.
+// Everything that takes time runs outside the game's thread. Models and jobs are numbers > 0. Functions that create one return the
+// number or a negative TranslateStatus; the others return a TranslateStatus (Ok = 0). translate_last_error() says in words what went wrong.
+
+// -------------------------------------------------------------------------------------------------------------------
+// Enums
+// -------------------------------------------------------------------------------------------------------------------
+
+// What a function or a callback answers
+[global, bind = typed_gml]
+enum TranslateStatus : int32
+{
+    Ok = 0,
+    InvalidHandle = -1,    // not a model or a running job
+    InvalidArgument = -2,
+    FileNotFound = -3,
+    LoadFailed = -4,    // damaged, cut short, or not a .gmtr file
+    OutOfMemory = -5,
+    NotSupported = -6,    // this browser or platform can't do it
+    Cancelled = -7,
+    Failed = -8,    // the browser stopped the translator
+    NoModel = -9    // no loaded model for these languages
+}
+
+// How a text gets from one language to another
+[global, bind = typed_gml]
+enum TranslateRoute : int32
+{
+    None = 0,    // not possible with the loaded models
+    Direct = 1,
+    ViaEnglish = 2,    // two models, one after the other
+    Same = 3    // nothing to do: the right language already, or no words in it
+}
+
+// -------------------------------------------------------------------------------------------------------------------
+// Options. Every field may be left out
+// -------------------------------------------------------------------------------------------------------------------
+
+// For a translation
+[global]
+class `[[TranslateOptions]]` prototype Object
+{
+    // Words that stay as they are, such as player names. Added to those of translate_set_names
+    [field, type_hint = `string[]?`]
+    property names : gmval { get; set; }
+    // Remember the answer, and take remembered ones. Default true
+    [field, type_hint = `bool?`]
+    property cache : gmval { get; set; }
+}
+
+// -------------------------------------------------------------------------------------------------------------------
+// Results
+// -------------------------------------------------------------------------------------------------------------------
+
+// A model
+[global]
+class `[[TranslateModelInfo]]` prototype Object
+{
+    [field] property model : int32 { get; set; }
+    // Loaded: it can translate
+    [field] property ready : bool { get; set; }
+    // TranslateStatus
+    [field] property status : int32 { get; set; }
+    [field] property error_message : string { get; set; }
+    [field] property from_language : string { get; set; }
+    [field] property to_language : string { get; set; }
+    // Mozilla's name for its size: "tiny", "base-memory"...
+    [field] property name : string { get; set; }
+    // For your credits: "MPL-2.0"
+    [field] property license : string { get; set; }
+    // Where it comes from
+    [field] property source : string { get; set; }
+    [field] property memory_bytes : real { get; set; }
+    [field] property load_ms : real { get; set; }
+}
+
+// For translate_get_models
+[global]
+class `[[TranslateModels]]` prototype Object
+{
+    [field, type_hint = `TranslateModelInfo[]`]
+    property models : gmval { get; set; }
+}
+
+// One translated text
+[global]
+class `[[TranslateResult]]` prototype Object
+{
+    [field] property job : int32 { get; set; }
+    // TranslateStatus
+    [field] property status : int32 { get; set; }
+    [field] property error_message : string { get; set; }
+    // The translation
+    [field] property text : string { get; set; }
+    [field] property original : string { get; set; }
+    // With "auto": what was found. "": no words in the text
+    [field] property from_language : string { get; set; }
+    [field] property to_language : string { get; set; }
+    // With "auto": how sure that is, 0 to 1. Otherwise 1
+    [field] property from_probability : real { get; set; }
+    // TranslateRoute
+    [field] property route : int32 { get; set; }
+    // It was remembered from before
+    [field] property cached : bool { get; set; }
+    // Without waiting for other jobs
+    [field] property process_ms : real { get; set; }
+}
+
+// For translate_batch
+[global]
+class `[[TranslateBatchResult]]` prototype Object
+{
+    [field] property job : int32 { get; set; }
+    // Ok, or the first problem of the results
+    [field] property status : int32 { get; set; }
+    [field] property error_message : string { get; set; }
+    // In the order of the texts, each with its own status
+    [field, type_hint = `TranslateResult[]`]
+    property results : gmval { get; set; }
+    [field] property process_ms : real { get; set; }
+}
+
+// A language that a text could be in
+[global]
+class `[[TranslateGuess]]` prototype Object
+{
+    // "es"
+    [field] property language : string { get; set; }
+    // "Spanish"
+    [field] property name : string { get; set; }
+    // 0 to 1
+    [field] property probability : real { get; set; }
+}
+
+// For translate_detect
+[global]
+class `[[TranslateDetection]]` prototype Object
+{
+    // The best guess, or "" when there are no words
+    [field] property language : string { get; set; }
+    [field] property probability : real { get; set; }
+    // At most five, the best first
+    [field, type_hint = `TranslateGuess[]`]
+    property guesses : gmval { get; set; }
+}
+
+// A language
+[global]
+class `[[TranslateLanguage]]` prototype Object
+{
+    [field] property code : string { get; set; }
+    // In English
+    [field] property name : string { get; set; }
+    // As its speakers write it
+    [field] property own_name : string { get; set; }
+}
+
+// For translate_get_languages
+[global]
+class `[[TranslateLanguages]]` prototype Object
+{
+    [field, type_hint = `TranslateLanguage[]`]
+    property languages : gmval { get; set; }
+}
+
+// How much is in use
+[global]
+class `[[TranslateStats]]` prototype Object
+{
+    [field] property models : int32 { get; set; }
+    [field] property jobs : int32 { get; set; }
+    [field] property model_bytes : real { get; set; }
+    [field] property cache_texts : int32 { get; set; }
+    [field] property cache_bytes : real { get; set; }
+}
+
+// -------------------------------------------------------------------------------------------------------------------
+// Library
+// -------------------------------------------------------------------------------------------------------------------
+
+// Version of this extension
+[global, bind = typed_gml]
+function translate_get_version() : string;
+
+// Ok, or NotSupported in a browser without WebAssembly SIMD (before 2023)
+[global, bind = typed_gml]
+function translate_get_support() : int32;
+
+// "", or in words why not
+[global, bind = typed_gml]
+function translate_get_support_reason() : string;
+
+// What went wrong last, in words
+[global, bind = typed_gml]
+function translate_last_error() : string;
+
+// How much is in use
+[global, bind = typed_gml, type_hint = `TranslateStats`]
+function translate_get_stats() : gmval;
+
+// Cancels everything and frees everything. GameMaker calls it when the game ends; after it, everything can be used again
+[global, bind = typed_gml]
+function translate_shutdown() : int32;
+
+// -------------------------------------------------------------------------------------------------------------------
+// Models
+// -------------------------------------------------------------------------------------------------------------------
+
+// Loads a .gmtr file: an included file, one in the game's save folder, or in a browser also an https address. Returns its number at once;
+// callback(info) gets a TranslateModelInfo when it is loaded or failed. Translations can be asked for right away: they wait
+[global, bind = typed_gml]
+function translate_model_load(path : string, [type_hint = `func?`] callback : gmval) : int32;
+
+// The same from a buffer, for a model that was downloaded or packed. The buffer can be deleted right after the call
+[global, bind = typed_gml]
+function translate_model_load_buffer([type_hint = buffer] model_data, offset : int32, size : int32, [type_hint = `func?`] callback : gmval) : int32;
+
+// Frees a model's memory. Jobs that were asked for before still finish
+[global, bind = typed_gml]
+function translate_model_free(model : int32) : int32;
+
+// What is known about a model
+[global, bind = typed_gml, type_hint = `TranslateModelInfo`]
+function translate_model_get_info(model : int32) : gmval;
+
+// Is it loaded?
+[global, bind = typed_gml]
+function translate_model_is_ready(model : int32) : bool;
+
+// All models
+[global, bind = typed_gml, type_hint = `TranslateModels`]
+function translate_get_models() : gmval;
+
+// A TranslateRoute: can the models that are loaded now do this?
+[global, bind = typed_gml]
+function translate_can(from_language : string, to_language : string) : int32;
+
+// -------------------------------------------------------------------------------------------------------------------
+// Translating
+// -------------------------------------------------------------------------------------------------------------------
+
+// Translates one text: a chat line or a few paragraphs. Languages are codes such as "en", "es", "zh-hant"; from_language can be "auto".
+// Returns the job's number. callback(result) gets a TranslateResult, exactly once, also after an error or a cancel
+[global, bind = typed_gml]
+function translate_text(text : string, from_language : string, to_language : string, [type_hint = `TranslateOptions?`] options : gmval, [type_hint = `func?`] callback : gmval) : int32;
+
+// Translates many texts, at most 10,000 and 1,000,000 bytes. callback(result) gets one TranslateBatchResult at the end.
+// translate_text goes first: a long batch doesn't hold up the chat
+[global, bind = typed_gml]
+function translate_batch([type_hint = `string[]`] texts : gmval, from_language : string, to_language : string, [type_hint = `TranslateOptions?`] options : gmval, [type_hint = `func?`] callback : gmval) : int32;
+
+// Stops a job. Its callback still comes, with TranslateStatus.Cancelled
+[global, bind = typed_gml]
+function translate_cancel(job : int32) : int32;
+
+// Stops all jobs. Returns how many
+[global, bind = typed_gml]
+function translate_cancel_all() : int32;
+
+// Does this job still wait or run?
+[global, bind = typed_gml]
+function translate_is_active(job : int32) : bool;
+
+// Names that every translation keeps, such as those of the players in the room. Replaces the list from before
+[global, bind = typed_gml]
+function translate_set_names([type_hint = `string[]`] names : gmval) : int32;
+
+// -------------------------------------------------------------------------------------------------------------------
+// Languages
+// -------------------------------------------------------------------------------------------------------------------
+
+// Which language is it? At once, without a model. `likely` (or undefined): codes to prefer when a short text leaves it open
+[global, bind = typed_gml, type_hint = `TranslateDetection`]
+function translate_detect(text : string, [type_hint = `string[]?`] likely : gmval) : gmval;
+
+// All languages this extension has names for. Whether one can be translated depends on the models
+[global, bind = typed_gml, type_hint = `TranslateLanguages`]
+function translate_get_languages() : gmval;
+
+// "es" -> "Spanish". "": not known
+[global, bind = typed_gml]
+function translate_get_language_name(code : string) : string;
+
+// -------------------------------------------------------------------------------------------------------------------
+// Remembered translations
+// -------------------------------------------------------------------------------------------------------------------
+
+// Memory for remembered translations. Default 1,000,000 bytes. 0: remember nothing
+[global, bind = typed_gml]
+function translate_cache_set_limit(bytes : real) : int32;
+
+// Forgets them
+[global, bind = typed_gml]
+function translate_cache_clear() : int32;

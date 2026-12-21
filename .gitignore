@@ -1,0 +1,12 @@
+# downloads
+_dl/
+# build trees
+**/source/out/
+**/source/build/
+output/
+# binaries built by CMake into the extension folder
+source/GMTranslate_gml/extensions/GMTranslate/*.pdb
+source/GMTranslate_gml/extensions/GMTranslate/*.lib
+source/GMTranslate_gml/extensions/GMTranslate/*.exp
+.DS_Store
+__pycache__/

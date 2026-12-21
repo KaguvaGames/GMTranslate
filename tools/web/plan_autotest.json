@@ -1,0 +1,1 @@
+{"timeout": 900000, "steps": [{"wait": 4000}, {"until": "screenshot write", "timeout": 300000}, {"shot": "write"}, {"until": "screenshot chat", "timeout": 120000}, {"shot": "chat"}, {"until": "screenshot game", "timeout": 120000}, {"shot": "game"}, {"until": "screenshot tests", "timeout": 600000}, {"shot": "tests"}, {"until": "done RESULT", "timeout": 60000}]}

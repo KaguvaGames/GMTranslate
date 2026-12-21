@@ -1,0 +1,10 @@
+{
+  "$GMScript":"v1",
+  "%Name":"GMTranslate_Tools",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"GMTranslate_Tools",
+  "parent":{"name":"GMTranslate","path":"folders/GMTranslate.yy",},
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}
