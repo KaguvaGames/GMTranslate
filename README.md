@@ -38,7 +38,7 @@ ML Kit on Android and iOS. The game stays small, because the phone downloads the
 | | GMTranslate | GMEXT-MLKit 2.0.2 |
 |---|---|---|
 | Windows, macOS, Linux, HTML5 | yes | no |
-| Android, iOS | yes, not tried on a real phone | yes, that is what it is for |
+| Android, iOS | yes, tried on an iPhone 13 and a Pixel 9 | yes, that is what it is for |
 | Size in the game | 13 to 46 MB for each direction, or your game downloads them | small; Google's servers give the models, over Wi-Fi |
 | First use without internet | yes, with the models in the game | no |
 | Placeholders, names, tags kept; batches, cancel, memory | yes | no |
@@ -84,14 +84,16 @@ letter for letter.
 | HTML5 | Edge on a slower laptop | 163 / 0 | 118 ms | 70 | 0.9 s |
 | Android arm64 | Android 15 emulator on the Mac mini | 158 / 0, without the French model | the emulator says nothing about a phone | | |
 | iOS | iOS 27 simulator on the Mac mini | 163 / 0 | the simulator says nothing about a phone | | |
+| iOS | real iPhone 13 (2026-12-22) | 158 / 0, without the French model | 7 ms | 1180 | 0.3 s |
+| Android arm64 | real Pixel 9, Android 17 (2026-12-22) | 158 / 0, without the French model | 16 ms | 500 | 0.3 s |
 
 Speed is for short chat lines, English to Spanish (base-memory), one text after the other on one thread. Sizes: the extension is 0.6 MB on Windows, 0.8 MB on Linux, 1.3 MB on a Mac, and 0.3 MB in a browser (compressed). One loaded
 direction takes 20 to 60 MB of memory (English to Spanish 34 MB).
 
 ## Not tried
 
-- **A real phone.** Speed, heat and battery there are unknown.
-- An Intel Mac, the 32-bit Android library and the x86-64 one: built, not run.
+- **Heat and battery on a phone** during long chats: the iPhone 13 and the Pixel 9 ran the self-test only.
+- An Intel Mac and the 32-bit Android library: built, not run.
 - Safari and Firefox.
 - Most languages. Models for English, Spanish, French, Turkish, Japanese, German, Russian, Arabic, Chinese, Korean, Portuguese, Hindi, Serbian were run; the others have the same format.
 - A chat with real players. The quality was measured with sentences from Tatoeba, not with slang and typing mistakes.

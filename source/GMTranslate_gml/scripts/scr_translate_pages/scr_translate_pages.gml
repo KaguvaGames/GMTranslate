@@ -190,6 +190,14 @@ function ChatPage() constructor
         next = 0;
         clock = 0;
     };
+    // true when every line has its answer: a job leaves translate_get_stats().jobs when it is done,
+    // and its callback comes one frame later
+    static answered = function()
+    {
+        if (translate_get_stats().jobs != 0) return false;
+        for (var _i = 0; _i < array_length(lines); _i++) if (lines[_i].shown == "...") return false;
+        return true;
+    };
     static update = function()
     {
         if (!demo_ready()) return;
@@ -201,7 +209,7 @@ function ChatPage() constructor
             clock = global.autotest ? 0.3 : 2.2;
         }
         if (!global.autotest) return;
-        if (auto_step == 0 && next == array_length(script) && translate_get_stats().jobs == 0)
+        if (auto_step == 0 && next == array_length(script) && answered())
         {
             var _last = lines[array_length(lines) - 2];
             check("Chat: Spanish line in English", string_pos("treasure", string_lower(_last.shown)) > 0, _last);
@@ -218,7 +226,7 @@ function ChatPage() constructor
             auto_step = 1;
         }
         else if (auto_step == 1 && presser.update()) auto_step = 2;
-        else if (auto_step == 2 && next == array_length(script) && translate_get_stats().jobs == 0)
+        else if (auto_step == 2 && next == array_length(script) && answered())
         {
             check("Chat: every button was pressed", array_length(presser.pressed) >= 3, presser.pressed);
             auto_step = 3;

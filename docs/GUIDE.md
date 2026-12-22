@@ -202,7 +202,7 @@ Let the player see the original too, for example when they press the line. A tra
 | `translate_get_languages()` | `.languages`: `code`, `name`, `own_name` ("Español") of every language it knows |
 | `translate_get_language_name(code)` | "Spanish" |
 | `translate_cache_set_limit(bytes)`, `translate_cache_clear()` | remembered translations |
-| `translate_get_stats()` | `models`, `jobs`, `model_bytes`, `cache_texts`, `cache_bytes` |
+| `translate_get_stats()` | `models`, `jobs` (still working: a finished job's callback can come one frame after it leaves this count), `model_bytes`, `cache_texts`, `cache_bytes` |
 | `translate_get_support()`, `translate_get_support_reason()` | can this device do it, and why not |
 | `translate_last_error()` | what went wrong last |
 | `translate_get_version()` | "1.0.0" |
