@@ -3,7 +3,7 @@
 Translates texts in GameMaker on the player's own device: a chat where everybody reads their own language, player-made levels, messages. No internet, no
 account, no cost per word, and **no text ever leaves the device**. Every function starts with `translate_`.
 
-- **Windows, macOS, Linux and HTML5,** with the same functions. Android and iOS build and pass in the emulator and simulator.
+- **Windows, macOS, Linux and HTML5,** with the same functions. Android and iOS too: the self-test passes on a real Pixel 9 and iPhone 13.
 - **Over 50 languages,** with the models of Firefox's translator. Between two languages without a direct model it goes through English by itself.
 - **Fast enough for chat:** a line takes 7 to 50 ms on a computer, and the game keeps drawing.
 - **Made for games:** `{name}`, `%d`, `[b]`, player names, numbers, links, emojis and line breaks stay as they are.
@@ -11,6 +11,19 @@ account, no cost per word, and **no text ever leaves the device**. Every functio
 - One text or 10,000 in a batch, cancelling, remembered translations, clear errors.
 
 ![A chat in two languages](docs/pictures/chat.png)
+
+## When to use it
+
+**A good choice for:**
+
+- Chat where each player reads their own language, on the device itself, with no text sent to anybody.
+- Games for computers and the web: a chat line takes 28 to 46 ms on our Windows PC, and names and {placeholders} are kept.
+
+**Better with something else:**
+
+- The game's own menus and story: have a person translate them, because a machine's mistakes look bad there.
+- Games only for phones: YoYo's free GMEXT-MLKit keeps the game small, because the phone downloads the languages it needs.
+- Very small downloads: each direction of a language pair adds 13 to 46 MB, in the game or as a later download.
 
 ## Quick start
 
