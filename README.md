@@ -73,7 +73,7 @@ The demo comes with English to Spanish and Spanish to English.
 ## What you must put in the credits
 
 ```
-Uses GMTranslate by Kaguva Games
+Uses GMTranslate by Kaguva
 Translation models by Mozilla, Mozilla Public License 2.0: https://github.com/mozilla/translations
 Language detection made with sentences from tatoeba.org (CC-BY 2.0 FR)
 ```
@@ -126,5 +126,5 @@ direction takes 20 to 60 MB of memory (English to Spanish 34 MB).
 
 ## Support
 
-GMTranslate is free, also in games that you sell (see the licence). If it helps your game, you can support Kaguva Games
+GMTranslate is free, also in games that you sell (see the licence). If it helps your game, you can support Kaguva
 on Ko-fi: https://ko-fi.com/kaguva. Tips pay for new extensions and test devices. They are never required.
